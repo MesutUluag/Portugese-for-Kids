@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Delete Account — Portuguese for Kids</title>
+    <style>
+      :root {
+        --bg: #fef9c3;
+        --card: #ffffff;
+        --navy: #1e3a8a;
+        --text: #1e293b;
+        --muted: #475569;
+        --border: #fde68a;
+        --sky: #0284c7;
+        --red: #dc2626;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 24px 16px 48px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        line-height: 1.6;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        background: var(--card);
+        border: 3px solid var(--border);
+        border-radius: 20px;
+        padding: 28px 24px;
+        box-shadow: 0 10px 30px rgba(30, 58, 138, 0.08);
+      }
+      h1 {
+        margin-top: 0;
+        color: var(--navy);
+        font-size: 1.8rem;
+      }
+      h2 {
+        color: var(--navy);
+        font-size: 1.15rem;
+        margin-top: 24px;
+      }
+      ol,
+      ul {
+        padding-left: 20px;
+      }
+      li {
+        margin-bottom: 8px;
+      }
+      .warn {
+        background: #fef2f2;
+        border: 2px solid #fecaca;
+        border-radius: 14px;
+        padding: 14px 16px;
+        color: #7f1d1d;
+        margin: 18px 0;
+      }
+      a {
+        color: var(--sky);
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Account &amp; Data Deletion — Portuguese for Kids</h1>
+      <p>
+        Parents can permanently delete their <strong>Portuguese for Kids</strong> account
+        and all associated cloud progress directly inside the mobile or web app at any time.
+      </p>
+
+      <h2>Option 1: Delete Directly Inside the App (Immediate)</h2>
+      <ol>
+        <li>Open <strong>Portuguese for Kids</strong> and sign in with your parent account.</li>
+        <li>Tap your profile pill in the top header bar to open <strong>Profile &amp; Stats</strong>.</li>
+        <li>Tap <strong>Delete Account</strong> at the bottom of the dialog.</li>
+        <li>Solve the quick multiplication <strong>Parental Gate</strong>.</li>
+        <li>Tap <strong>Confirm Delete</strong> to permanently erase your account.</li>
+      </ol>
+
+      <div class="warn">
+        <strong>What is deleted immediately:</strong> Your Firebase Authentication user record,
+        Cloud Firestore profile document (nickname, scores, daily study history, streaks, and
+        game/story counts), and cached local device preferences/story history. This action cannot
+        be undone.
+      </div>
+
+      <h2>Option 2: Request Manual Deletion</h2>
+      <p>
+        If you no longer have access to the device or need help removing your parent account,
+        please submit a deletion request on our support page at
+        <a href="https://github.com/mesutuluag/Portugese-for-Kids/issues">
+          github.com/mesutuluag/Portugese-for-Kids/issues
+        </a>
+        (include the email address associated with the parent account — do not post sensitive
+        personal details publicly if requesting via an alternate contact channel). Manual
+        requests are processed within 7 days.
+      </p>
+
+      <p>
+        <a href="./privacy.html">&larr; Back to Privacy Policy</a>
+      </p>
+    </main>
+  </body>
+</html>
