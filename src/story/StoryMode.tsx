@@ -68,6 +68,17 @@ interface Props {
   onSpeechListen?: () => void;
 }
 
+interface PrefetchedReply {
+  forSentence: string;
+  page: StoryPage;
+}
+
+interface InFlightPrefetch {
+  token: number;
+  forSentence: string;
+  promise: Promise<StoryPage | null>;
+}
+
 export default function StoryMode({
   aiState,
   onAiChange,
@@ -88,8 +99,10 @@ export default function StoryMode({
   const [trText, setTrText] = useState('');
   const loadIdRef = useRef(0);
   const pendingSpeakRef = useRef<string | null>(null);
-  const prefetchedReplyRef = useRef<StoryPage | null>(null);
-  const prefetchingReply = useRef(false);
+  const prefetchedReplyRef = useRef<PrefetchedReply | null>(null);
+  const inFlightPrefetchRef = useRef<InFlightPrefetch | null>(null);
+  const prefetchTokenRef = useRef(0);
+  const advancingRef = useRef(false);
   const { prefetchImage, seedImage, imageCache } = useStoryPrefetch(aiState, onAiChange, context);
   const seenPagesRef = useRef<Set<string>>(new Set());
 
@@ -117,7 +130,10 @@ export default function StoryMode({
       clearStoredHistory(context);
     }
 
+    prefetchTokenRef.current += 1;
     prefetchedReplyRef.current = null;
+    inFlightPrefetchRef.current = null;
+    advancingRef.current = false;
     void loadFirst(isContextSwitch, id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [context]);
@@ -192,9 +208,21 @@ export default function StoryMode({
     }
 
     if (!speakImmediately && replyPrefetchPromise) {
-      replyPrefetchPromise.then((reply) => {
-        if (reply && id === loadIdRef.current) {
-          prefetchedReplyRef.current = reply;
+      const token = ++prefetchTokenRef.current;
+      const firstSentence = page!.pt;
+      const appReplyPromise: Promise<StoryPage | null> = replyPrefetchPromise
+        .then((reply) => {
+          if (id !== loadIdRef.current || token !== prefetchTokenRef.current) return null;
+          if (!reply) {
+            if (inFlightPrefetchRef.current?.token === token) {
+              inFlightPrefetchRef.current = null;
+            }
+            if (!advancingRef.current) {
+              prefetchReply(firstSentence, [firstSentence], id);
+            }
+            return null;
+          }
+          prefetchedReplyRef.current = { forSentence: firstSentence, page: reply };
           if (replyImagePrefetchPromise) {
             replyImagePrefetchPromise.then((blobUrl) => {
               if (blobUrl) seedImage(reply, blobUrl);
@@ -203,35 +231,79 @@ export default function StoryMode({
           } else {
             prefetchImage(reply);
           }
-        }
-      }).catch(() => {
-        void prefetchReply(page!.pt, [page!.pt], id);
-      });
+          return reply;
+        })
+        .catch(() => {
+          if (id === loadIdRef.current && token === prefetchTokenRef.current) {
+            if (inFlightPrefetchRef.current?.token === token) {
+              inFlightPrefetchRef.current = null;
+            }
+            if (!advancingRef.current) {
+              prefetchReply(firstSentence, [firstSentence], id);
+            }
+          }
+          return null;
+        })
+        .finally(() => {
+          if (inFlightPrefetchRef.current?.token === token) {
+            inFlightPrefetchRef.current = null;
+          }
+        });
+      inFlightPrefetchRef.current = {
+        token,
+        forSentence: firstSentence,
+        promise: appReplyPromise,
+      };
     } else {
-      void prefetchReply(page!.pt, [page!.pt], id);
+      prefetchReply(page!.pt, [page!.pt], id);
     }
   }
 
-  async function prefetchReply(
+  function prefetchReply(
     previousSentence: string,
     currentHistory: string[],
     id = loadIdRef.current,
-  ): Promise<void> {
-    if (prefetchingReply.current) return;
-    prefetchingReply.current = true;
-    try {
-      const reply = await getNewStoryPage(aiState, onAiChange, context, previousSentence, currentHistory);
-      if (id !== loadIdRef.current) return;
-      prefetchedReplyRef.current = reply;
-      prefetchImage(reply);
-    } catch {
-      // non-fatal
-    } finally {
-      prefetchingReply.current = false;
+  ): void {
+    if (
+      prefetchedReplyRef.current?.forSentence === previousSentence ||
+      inFlightPrefetchRef.current?.forSentence === previousSentence
+    ) {
+      return;
     }
+
+    const token = ++prefetchTokenRef.current;
+    prefetchedReplyRef.current = null;
+
+    const promise: Promise<StoryPage | null> = getNewStoryPage(
+      aiState,
+      onAiChange,
+      context,
+      previousSentence,
+      currentHistory,
+    )
+      .then((reply) => {
+        if (id !== loadIdRef.current || token !== prefetchTokenRef.current) return null;
+        prefetchedReplyRef.current = { forSentence: previousSentence, page: reply };
+        prefetchImage(reply);
+        return reply;
+      })
+      .catch(() => null)
+      .finally(() => {
+        if (inFlightPrefetchRef.current?.token === token) {
+          inFlightPrefetchRef.current = null;
+        }
+      });
+
+    inFlightPrefetchRef.current = {
+      token,
+      forSentence: previousSentence,
+      promise,
+    };
   }
 
   async function handleNext(): Promise<void> {
+    if (loading || advancingRef.current) return;
+
     setSlideDir('left');
     const nextIndex = index + 1;
     if (nextIndex < history.length) {
@@ -239,11 +311,16 @@ export default function StoryMode({
       setPageKey((k) => k + 1);
       speakText(history[nextIndex].pt);
     } else {
+      const activeLoadId = loadIdRef.current;
       const capturedIndex = index;
       const currentSentence = history[capturedIndex]?.pt;
       const currentHistory = history.map((p) => p.pt);
-      if (prefetchedReplyRef.current) {
-        const reply = prefetchedReplyRef.current;
+
+      if (
+        currentSentence &&
+        prefetchedReplyRef.current?.forSentence === currentSentence
+      ) {
+        const reply = prefetchedReplyRef.current.page;
         prefetchedReplyRef.current = null;
         const newHistory = [...history, reply];
         setHistory(newHistory);
@@ -251,10 +328,34 @@ export default function StoryMode({
         setPageKey((k) => k + 1);
         prefetchImage(reply);
         speakText(reply.pt);
-        void prefetchReply(reply.pt, newHistory.map((p) => p.pt));
-      } else {
-        setLoading(true);
-        const page = await getNewStoryPage(aiState, onAiChange, context, currentSentence, currentHistory);
+        prefetchReply(reply.pt, newHistory.map((p) => p.pt), activeLoadId);
+        return;
+      }
+
+      advancingRef.current = true;
+      setLoading(true);
+      try {
+        let page: StoryPage | null = null;
+
+        if (
+          currentSentence &&
+          inFlightPrefetchRef.current?.forSentence === currentSentence
+        ) {
+          page = await inFlightPrefetchRef.current.promise;
+          if (activeLoadId !== loadIdRef.current) return;
+          if (prefetchedReplyRef.current?.forSentence === currentSentence) {
+            prefetchedReplyRef.current = null;
+          }
+        }
+
+        if (!page) {
+          prefetchTokenRef.current += 1;
+          prefetchedReplyRef.current = null;
+          inFlightPrefetchRef.current = null;
+          page = await getNewStoryPage(aiState, onAiChange, context, currentSentence, currentHistory);
+          if (activeLoadId !== loadIdRef.current) return;
+        }
+
         const newHistory = [...history, page];
         setHistory(newHistory);
         setIndex(capturedIndex + 1);
@@ -262,7 +363,12 @@ export default function StoryMode({
         setLoading(false);
         prefetchImage(page);
         speakText(page.pt);
-        void prefetchReply(page.pt, newHistory.map((p) => p.pt));
+        prefetchReply(page.pt, newHistory.map((p) => p.pt), activeLoadId);
+      } finally {
+        advancingRef.current = false;
+        if (activeLoadId === loadIdRef.current) {
+          setLoading(false);
+        }
       }
     }
   }
