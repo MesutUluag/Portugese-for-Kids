@@ -137,7 +137,6 @@ src/
     ├── crosswordGenerator.ts   # Conflict-free Arrowword / Crossword grid generator
     ├── speech.ts               # Web Speech API wrapper (pt-PT, slow mode, Chrome GC fix)
     ├── translate.ts            # EN→TR translation (MyMemory)
-    ├── usePollinationsImage.ts # React hook — Pollinations AI (rate-limit throttle)
     ├── useWikiImage.ts         # React hook — Wikipedia image (cached)
     └── useWikimediaSearch.ts   # React hook — Wikimedia Commons search (cached)
 ```

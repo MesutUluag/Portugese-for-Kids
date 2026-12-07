@@ -66,7 +66,6 @@ src/
     ├── crosswordGenerator.ts   # Dynamic Arrowword / Crossword conflict-free grid generator
     ├── speech.ts               # Web Speech API (pt-PT, slow mode, Chrome utterance GC fix)
     ├── translate.ts            # EN→TR via MyMemory
-    ├── usePollinationsImage.ts # Pollinations AI image hook
     ├── useWikiImage.ts         # Wikipedia image hook (cached)
     └── useWikimediaSearch.ts   # Wikimedia Commons search hook (cached)
 ```

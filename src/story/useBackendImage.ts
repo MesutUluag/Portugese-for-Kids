@@ -11,9 +11,9 @@ function sleep(ms: number): Promise<void> {
 }
 
 /**
- * Fetches an AI-generated image and returns a blob URL.
- * Retries up to 3 times total (2 retries) with backoff.
- * On a 429 or 401 response throws immediately without burning retries.
+ * Fetches a cached/generated story illustration and returns a blob URL.
+ * Retries transient errors up to 3 times total (2 retries) with backoff.
+ * On a 404, 429, or 401 response throws immediately without burning retries.
  * Automatically attempts 1 token refresh retry on 401 before giving up.
  */
 export async function fetchImageBlobUrl(prompt: string, timeoutMs = 30000): Promise<string> {
@@ -57,6 +57,10 @@ export async function fetchImageBlobUrl(prompt: string, timeoutMs = 30000): Prom
         return URL.createObjectURL(blob);
       }
 
+      if (res.status === 404) {
+        throw new Error('not-found');
+      }
+
       if (res.status === 429) {
         throw new Error('rate-limited');
       }
@@ -75,7 +79,12 @@ export async function fetchImageBlobUrl(prompt: string, timeoutMs = 30000): Prom
       await sleep(delay);
     } catch (err) {
       clearTimeout(timer);
-      if (err instanceof Error && (err.message === 'rate-limited' || err.message === 'unauthorized')) {
+      if (
+        err instanceof Error &&
+        (err.message === 'not-found' ||
+          err.message === 'rate-limited' ||
+          err.message === 'unauthorized')
+      ) {
         throw err;
       }
       if (attempt === maxAttempts - 1) throw err;

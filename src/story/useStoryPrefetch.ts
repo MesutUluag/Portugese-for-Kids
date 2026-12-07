@@ -75,9 +75,11 @@ export function useStoryPrefetch(
     void fetchImageBlobUrl(prompt).then((blobUrl) => {
       blobUrls.current.push(blobUrl);
       setImageCache((prev) => new Map(prev).set(prompt, blobUrl));
-    }).catch(() => {
-      // Remove from fetched so a future prefetchImage call can retry.
-      fetched.current.delete(prompt);
+    }).catch((err) => {
+      // Keep 404 misses marked as handled for this context; allow retry only for transient errors.
+      if (!(err instanceof Error && err.message === 'not-found')) {
+        fetched.current.delete(prompt);
+      }
     });
   }
 
