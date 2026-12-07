@@ -282,7 +282,13 @@ function parseStoryJson(raw: string): StoryPage {
   const cleaned = raw.replace(/```json|```/g, '').trim();
   const match = cleaned.match(/\{[\s\S]*\}/);
   if (!match) throw new Error('No JSON found');
-  return JSON.parse(match[0]) as StoryPage;
+  const parsed = JSON.parse(match[0]) as StoryPage & { tr?: string | null };
+  if (typeof parsed.tr === 'string' && parsed.tr.trim().length > 0) {
+    parsed.tr = parsed.tr.trim();
+  } else {
+    delete parsed.tr;
+  }
+  return parsed;
 }
 
 async function fetchWithTimeout(url: string, options: RequestInit, ms: number): Promise<Response> {

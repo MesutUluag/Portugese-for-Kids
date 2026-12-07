@@ -52,6 +52,36 @@ async function translateViaChromeAI(text: string): Promise<string> {
   return translator.translate(text);
 }
 
+function decodeHtmlEntities(text: string): string {
+  return text
+    .replace(/&#x([0-9a-f]+);/gi, (full, hex: string) => {
+      const code = Number.parseInt(hex, 16);
+      return Number.isFinite(code) && code >= 0 && code <= 0x10ffff
+        ? String.fromCodePoint(code)
+        : full;
+    })
+    .replace(/&#(\d+);/g, (full, dec: string) => {
+      const code = Number.parseInt(dec, 10);
+      return Number.isFinite(code) && code >= 0 && code <= 0x10ffff
+        ? String.fromCodePoint(code)
+        : full;
+    })
+    .replace(/&apos;/gi, "'")
+    .replace(/&quot;/gi, '"')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&amp;/gi, '&');
+}
+
+function isMyMemoryErrorText(text: string): boolean {
+  const upper = text.toUpperCase();
+  return (
+    upper.includes('MYMEMORY WARNING') ||
+    upper.includes('INVALID LANGUAGE PAIR') ||
+    upper.includes('QUERY LENGTH LIMIT')
+  );
+}
+
 async function translateViaMyMemory(text: string): Promise<string> {
   const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|tr`;
   const controller = new AbortController();
@@ -60,10 +90,11 @@ async function translateViaMyMemory(text: string): Promise<string> {
     const res = await fetch(url, { signal: controller.signal });
     if (!res.ok) throw new Error(`MyMemory HTTP ${res.status}`);
     const data = await res.json() as { responseData?: { translatedText?: string }; responseStatus?: number };
-    if (data.responseStatus !== 200 || !data.responseData?.translatedText) {
-      throw new Error('MyMemory returned no translation');
+    const translated = data.responseData?.translatedText?.trim();
+    if (data.responseStatus !== 200 || !translated || isMyMemoryErrorText(translated)) {
+      throw new Error('MyMemory returned no usable translation');
     }
-    return data.responseData.translatedText;
+    return decodeHtmlEntities(translated);
   } finally {
     clearTimeout(timer);
   }

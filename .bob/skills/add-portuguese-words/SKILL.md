@@ -141,9 +141,16 @@ Do **not** add modals for: irregular past forms, nouns, adjectives, adverbs, pro
   a2: {
     preteritoPerfeito:   rows('<eu>', '<tu>', '<ele>', '<nós>', '<eles>'),
     preteritoImperfeito: rows('<eu>', '<tu>', '<ele>', '<nós>', '<eles>'),
+    exPerfeito:     '<European PT sentence — pretérito perfeito>',
+    exPerfeitoEn:   '<English translation>',
+    exPerfeitoTr:   '<Turkish translation>',
+    exImperfeito:   '<European PT sentence — pretérito imperfeito>',
+    exImperfeitoEn: '<English translation>',
+    exImperfeitoTr: '<Turkish translation>',
     participioPassado: '<past participle>',
-    exParticipioEn: '<English present-perfect sentence>',
-    exParticipioTr: '<Turkish translation>',
+    exParticipio:   '<European PT sentence using Ter/Estar + past participle>',
+    exParticipioEn: '<English translation matching exParticipio>',
+    exParticipioTr: '<Turkish translation matching exParticipio>',
   },
 },
 ```

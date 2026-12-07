@@ -96,7 +96,7 @@ export default function StoryMode({
   const [loading, setLoading] = useState(false);
   const [slideDir, setSlideDir] = useState<'left' | 'right' | ''>('');
   const [pageKey, setPageKey] = useState(0);
-  const [trText, setTrText] = useState('');
+  const [trTranslation, setTrTranslation] = useState<{ sourceEn: string; text: string } | null>(null);
   const loadIdRef = useRef(0);
   const pendingSpeakRef = useRef<string | null>(null);
   const prefetchedReplyRef = useRef<PrefetchedReply | null>(null);
@@ -161,13 +161,19 @@ export default function StoryMode({
   }, [context, history]);
 
   useEffect(() => {
-    const en = history[index]?.en;
-    if (language === 'tr' && en) {
-      setTrText('');
-      void translateToTurkish(en).then(setTrText);
-    } else {
-      setTrText('');
+    const page = history[index];
+    const nativeTr = page?.tr?.trim();
+    const en = page?.en;
+    if (language !== 'tr' || nativeTr || !en) {
+      return;
     }
+    let cancelled = false;
+    void translateToTurkish(en).then((translated) => {
+      if (!cancelled) setTrTranslation({ sourceEn: en, text: translated });
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [language, index, history]);
 
   async function loadFirst(speakImmediately = false, id = loadIdRef.current): Promise<void> {
@@ -385,6 +391,11 @@ export default function StoryMode({
 
   const page = history[index];
   const theme = page ? getSceneTheme(page) : null;
+  const displayedTrText =
+    language !== 'tr'
+      ? ''
+      : page?.tr?.trim() ||
+        (page?.en && trTranslation?.sourceEn === page.en ? trTranslation.text : '');
 
   const slideClass = slideDir ? `slide-in-${slideDir}` : '';
 
@@ -454,7 +465,7 @@ export default function StoryMode({
         {loading ? (language === 'tr' ? '🤖 Hikaye oluşturuluyor...' : '🤖 Generating story...') : page?.pt ?? '...'}
       </div>
       <div className="story-text-en">
-        {loading ? '' : language === 'tr' ? (trText || (page ? '🔄' : '')) : (page?.en ?? '')}
+        {loading ? '' : language === 'tr' ? (displayedTrText || (page ? '🔄' : '')) : (page?.en ?? '')}
       </div>
       <div className="story-nav">
         <button className="btn-story-action" onClick={handlePrev} disabled={index === 0}>

@@ -15,6 +15,15 @@ interface Props {
 const FP_PREFIXES = ['vou', 'vais', 'vai', 'vamos', 'vão'];
 // Fixed ação contínua prefixes
 const AC_PREFIXES = ['estou a', 'estás a', 'está a', 'estamos a', 'estão a'];
+// Matching reflexive clitics per pronoun row
+const REFLEXIVE_CLITICS = ['-me', '-te', '-se', '-nos', '-se'];
+
+function formatPeriphrasticInfinitive(infinitive: string, rowIndex: number): string {
+  if (infinitive.endsWith('-me')) {
+    return `${infinitive.slice(0, -3)}${REFLEXIVE_CLITICS[rowIndex] ?? '-me'}`;
+  }
+  return infinitive;
+}
 
 function AudioBtn({ form }: { form: string }) {
   return (
@@ -77,8 +86,9 @@ function A1Table({ rows, infinitive, exPresente, exFuturo, exContinua, exPresent
         </thead>
         <tbody>
           {rows.map((row, i) => {
-            const fp = `${FP_PREFIXES[i]} ${infinitive}`;
-            const ac = `${AC_PREFIXES[i]} ${infinitive}`;
+            const inf = formatPeriphrasticInfinitive(infinitive, i);
+            const fp = `${FP_PREFIXES[i]} ${inf}`;
+            const ac = `${AC_PREFIXES[i]} ${inf}`;
             return (
               <tr key={row.pronoun}>
                 <td className="conj-pronoun">{row.pronoun}</td>
@@ -139,19 +149,30 @@ function A1Table({ rows, infinitive, exPresente, exFuturo, exContinua, exPresent
 interface A2TableProps {
   perfeito: ConjugationRow[];
   imperfeito: ConjugationRow[];
+  exPerfeito: string;
+  exPerfeitoEn: string;
+  exPerfeitoTr: string;
+  exImperfeito: string;
+  exImperfeitoEn: string;
+  exImperfeitoTr: string;
   language: 'en' | 'tr';
 }
 
-function A2Table({ perfeito, imperfeito, language }: A2TableProps) {
+function A2Table({
+  perfeito,
+  imperfeito,
+  exPerfeito,
+  exPerfeitoEn,
+  exPerfeitoTr,
+  exImperfeito,
+  exImperfeitoEn,
+  exImperfeitoTr,
+  language,
+}: A2TableProps) {
   const isTr = language === 'tr';
 
   const perfeitoHint   = isTr ? '🎯 Bitmiş / Dün'         : '🎯 Completed / Yesterday';
   const imperfeitoHint = isTr ? '🔄 Alışkanlık / Geçmiş'  : '🔄 Habit / Past';
-
-  const perfeitoExampleText   = `Ontem ${perfeito[0].form} muito.`;
-  const imperfeitoExampleText = `Antigamente ${imperfeito[0].form} muito.`;
-  const perfeitoExample   = `💬 ${perfeitoExampleText}`;
-  const imperfeitoExample = `💬 ${imperfeitoExampleText}`;
 
   return (
     <>
@@ -187,10 +208,12 @@ function A2Table({ perfeito, imperfeito, language }: A2TableProps) {
       </div>
       <div className="conj-examples-row">
         <span className="conj-example">
-          <span className="conj-example-text">{perfeitoExample}<AudioBtn form={perfeitoExampleText} /></span>
+          <span className="conj-example-text">{`💬 ${exPerfeito}`}<AudioBtn form={exPerfeito} /></span>
+          <span className="conj-example-translation">{isTr ? exPerfeitoTr : exPerfeitoEn}</span>
         </span>
         <span className="conj-example">
-          <span className="conj-example-text">{imperfeitoExample}<AudioBtn form={imperfeitoExampleText} /></span>
+          <span className="conj-example-text">{`💬 ${exImperfeito}`}<AudioBtn form={exImperfeito} /></span>
+          <span className="conj-example-translation">{isTr ? exImperfeitoTr : exImperfeitoEn}</span>
         </span>
       </div>
     </>
@@ -248,7 +271,7 @@ export default function ConjugationModal({ verb, initialLevel, language, onClose
           <div className="conj-content">
             <A1Table
               rows={data.a1.presente}
-              infinitive={verb}
+              infinitive={data.infinitive ?? verb}
               exPresente={data.a1.exPresente}
               exFuturo={data.a1.exFuturo}
               exContinua={data.a1.exContinua}
@@ -270,6 +293,12 @@ export default function ConjugationModal({ verb, initialLevel, language, onClose
             <A2Table
               perfeito={data.a2.preteritoPerfeito}
               imperfeito={data.a2.preteritoImperfeito}
+              exPerfeito={data.a2.exPerfeito}
+              exPerfeitoEn={data.a2.exPerfeitoEn}
+              exPerfeitoTr={data.a2.exPerfeitoTr}
+              exImperfeito={data.a2.exImperfeito}
+              exImperfeitoEn={data.a2.exImperfeitoEn}
+              exImperfeitoTr={data.a2.exImperfeitoTr}
               language={language}
             />
 
@@ -299,8 +328,8 @@ export default function ConjugationModal({ verb, initialLevel, language, onClose
             <div className="conj-examples-row">
               <span className="conj-example">
                 <span className="conj-example-text">
-                  {`💬 Tenho ${data.a2.participioPassado} muito.`}
-                  <AudioBtn form={`Tenho ${data.a2.participioPassado} muito.`} />
+                  {`💬 ${data.a2.exParticipio}`}
+                  <AudioBtn form={data.a2.exParticipio} />
                 </span>
                 <span className="conj-example-translation">
                   {isTr ? data.a2.exParticipioTr : data.a2.exParticipioEn}

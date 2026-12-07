@@ -11,16 +11,16 @@ interface Props {
 
 // ── Article header definitions ────────────────────────────────────────────────
 const DEF_ARTICLES  = [
-  { pt: 'o',    en: 'the',   tr: 'the' },
-  { pt: 'a',    en: 'the',   tr: 'the' },
-  { pt: 'os',   en: 'the',   tr: 'the' },
-  { pt: 'as',   en: 'the',   tr: 'the' },
+  { pt: 'o',    en: 'the',   tr: 'eril' },
+  { pt: 'a',    en: 'the',   tr: 'dişil' },
+  { pt: 'os',   en: 'the',   tr: 'eril çoğul' },
+  { pt: 'as',   en: 'the',   tr: 'dişil çoğul' },
 ];
 const INDEF_ARTICLES = [
-  { pt: 'um',   en: 'a, an', tr: 'bir' },
-  { pt: 'uma',  en: 'a, an', tr: 'bir' },
-  { pt: 'uns',  en: 'some',  tr: 'bazı' },
-  { pt: 'umas', en: 'some',  tr: 'bazı' },
+  { pt: 'um',   en: 'a, an', tr: 'bir (eril)' },
+  { pt: 'uma',  en: 'a, an', tr: 'bir (dişil)' },
+  { pt: 'uns',  en: 'some',  tr: 'bazı (eril)' },
+  { pt: 'umas', en: 'some',  tr: 'bazı (dişil)' },
 ];
 
 function AudioBtn({ form }: { form: string }) {
@@ -100,14 +100,14 @@ export default function PrepositionModal({ group, language, onClose }: Props): R
   const hasTip               = !!group.tip;
 
   const titleLabel   = isTr
-    ? `${group.base.toUpperCase()} — Edatı ve Birleşimleri`
+    ? `${group.base.toUpperCase()} Edatı ve Birleşimleri`
     : `${group.base.toUpperCase()} — Preposition & Contractions`;
 
   const defLabel     = isTr
-    ? 'Belirli Artikel + Edat Birleşimleri'
+    ? 'Edat + Belirli Artikel Birleşimleri'
     : 'Preposition + Definite Article Contractions';
   const indefLabel   = isTr
-    ? 'Belirsiz Artikel + Edat Birleşimleri'
+    ? 'Edat + Belirsiz Artikel Birleşimleri'
     : 'Preposition + Indefinite Article Contractions';
   const spokenLabel  = isTr
     ? 'Konuşma Dili Birleşimleri (Gayri Resmi)'
@@ -161,15 +161,15 @@ export default function PrepositionModal({ group, language, onClose }: Props): R
             <p className="prep-formal-note">{formalNote}</p>
             <div className="prep-spoken-table">
               <div className="prep-spoken-header-row">
-                <span className="prep-spoken-col-head">Formal</span>
-                <span className="prep-spoken-col-head">Spoken</span>
-                <span className="prep-spoken-col-head">Example</span>
+                <span className="prep-spoken-col-head">{isTr ? 'Resmi' : 'Formal'}</span>
+                <span className="prep-spoken-col-head">{isTr ? 'Günlük' : 'Spoken'}</span>
+                <span className="prep-spoken-col-head">{isTr ? 'Örnek' : 'Example'}</span>
               </div>
               {group.spoken!.map((c) => {
                 const examples: Record<string, { pt: string; en: string; tr: string }> = {
                   pro:  { pt: 'Eu vou pro mercado.',          en: 'I go to the market.',          tr: 'Pazara gidiyorum.' },
                   pra:  { pt: 'Comprei flores pra mãe.',      en: 'I bought flowers for mum.',    tr: 'Annem için çiçek aldım.' },
-                  pros: { pt: 'Vou falar pros meninos.',      en: "I'll talk to the boys.",       tr: 'Çocuklarla konuşacağım.' },
+                  pros: { pt: 'Levo livros pros meninos.',    en: "I'm bringing books for the boys.", tr: 'Erkek çocuklar için kitap götürüyorum.' },
                   pras: { pt: 'Isto é pras meninas.',         en: 'This is for the girls.',       tr: 'Bu kızlar için.' },
                 };
                 const ex = examples[c.pt];
