@@ -210,7 +210,7 @@ export default function Game6({
     [words],
   );
 
-  const wikiUrl = useWikiImage(target?.en ?? '');
+  const wikiUrl = useWikiImage(target?.en ?? '', target?.category);
 
   // ── Load image into imgRef when wikiUrl changes ───────────────────────────
   useEffect(() => {

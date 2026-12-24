@@ -461,6 +461,28 @@
   }
 }
 
+.story-translation-placeholder {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 16px;
+  font-weight: bold;
+  letter-spacing: 4px;
+  cursor: pointer;
+  padding: 4px 12px;
+  border-radius: $radius-sm;
+  transition: color 0.15s;
+
+  @media (hover: hover) {
+    &:hover { color: $color-sky-dark; }
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-sky;
+    outline-offset: 2px;
+  }
+}
+
 .story-nav {
   display: flex;
   justify-content: space-between;
@@ -571,6 +593,16 @@
 
 .btn-story-audio--slow {
   background: $color-sky;
+}
+
+.btn-story-audio--translate {
+  background: $color-green;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+    transform: none;
+  }
 }
 
 .badge-ai {

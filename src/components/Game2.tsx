@@ -86,7 +86,7 @@ export default function Game2({
               className={`emoji-opt ${isCorrect ? 'correct' : ''}`}
               onClick={() => handleAnswer(opt)}
             >
-              <WordImage en={opt.en} emoji={opt.emoji} size={80} />
+              <WordImage en={opt.en} emoji={opt.emoji} category={opt.category} size={80} />
             </div>
           );
         })}

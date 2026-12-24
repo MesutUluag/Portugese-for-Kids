@@ -84,7 +84,7 @@ export default function Game4({
     <div className={`game-container ${animClass}`} style={{ display: 'block', borderColor: '#3b82f6' }}>
       <GameScoreBadge score={gameScore} recentGain={recentGain} gainKey={gainKey} />
       <h2 style={{ color: '#3b82f6', margin: 0 }}>✍️ {language === 'tr' ? 'Eksik Harfi Bul' : 'Fill Missing Letter'}</h2>
-      <WordImage en={target?.en ?? ''} emoji={target?.emoji ?? '😴'} size={120} className="game-target" />
+      <WordImage en={target?.en ?? ''} emoji={target?.emoji ?? '😴'} category={target?.category} size={120} className="game-target" />
       <div className="blank-display">{blank}</div>
       <div className="blank-translation">{language === 'tr' ? (target?.tr ?? '') : (target?.en ?? '')}</div>
       <div className="letter-options">

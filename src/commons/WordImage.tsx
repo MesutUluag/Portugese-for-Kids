@@ -4,13 +4,14 @@ import { useWikiImage } from '../utils/useWikiImage.ts';
 interface Props {
   en: string;
   emoji: string;
+  category?: string;
   size?: number;
   className?: string;
   onClick?: () => void;
 }
 
-export default function WordImage({ en, emoji, size = 100, className, onClick }: Props): React.ReactElement {
-  const imgUrl = useWikiImage(en);
+export default function WordImage({ en, emoji, category, size = 100, className, onClick }: Props): React.ReactElement {
+  const imgUrl = useWikiImage(en, category);
 
   if (imgUrl) {
     return (

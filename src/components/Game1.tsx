@@ -79,6 +79,7 @@ export default function Game1({
       <WordImage
         en={target?.en ?? ''}
         emoji={target?.emoji ?? '🐶'}
+        category={target?.category}
         size={120}
         className="game-target"
         onClick={() => target && speakText(target.pt)}

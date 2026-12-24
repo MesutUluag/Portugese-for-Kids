@@ -26,20 +26,34 @@ export default function Game5({
   const [input, setInput] = useState<string[]>([]);
   const [hidden, setHidden] = useState<boolean[]>([]);
   const [animClass, setAnimClass] = useState('');
+  const [isSolved, setIsSolved] = useState(false);
+  const [isRevealed, setIsRevealed] = useState(false);
   const [history, setHistory] = useState<Word[]>([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
   const hadResetRef = useRef<boolean>(false);
+  const revealedIndicesRef = useRef<Set<number>>(new Set());
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearPendingTimer = useCallback(() => {
+    if (timerRef.current !== null) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
 
   const loadWord = useCallback((word: Word) => {
+    clearPendingTimer();
     setTarget(word);
     hadResetRef.current = false;
+    setIsSolved(false);
+    setIsRevealed(false);
     speakText(word.pt);
     const sc = word.pt.split('').sort(() => Math.random() - 0.5);
     setScrambled(sc);
     setInput([]);
     setHidden(new Array(sc.length).fill(false));
     setAnimClass('');
-  }, []);
+  }, [clearPendingTimer]);
 
   useEffect(() => {
     import('../data/words').then((m) => setWords(m.kidsWords));
@@ -58,14 +72,18 @@ export default function Game5({
   }, [words, loadWord]);
 
   useEffect(() => { loadNew(); }, [loadNew]);
-  useEffect(() => () => { cancelSpeech(); }, []);
+  useEffect(() => () => {
+    clearPendingTimer();
+    cancelSpeech();
+  }, [clearPendingTimer]);
 
   function handlePrev() {
-    setHistoryIdx((idx) => {
-      const newIdx = idx - 1;
-      loadWord(history[newIdx]);
-      return newIdx;
-    });
+    if (historyIdx <= 0) return;
+    const newIdx = historyIdx - 1;
+    const prevWord = history[newIdx];
+    if (!prevWord) return;
+    setHistoryIdx(newIdx);
+    loadWord(prevWord);
   }
 
   function handleNext() {
@@ -78,8 +96,19 @@ export default function Game5({
     }
   }
 
+  function handleSolve() {
+    if (!target || isSolved || isRevealed) return;
+    clearPendingTimer();
+    revealedIndicesRef.current.add(historyIdx);
+    setInput(target.pt.split(''));
+    setHidden(new Array(scrambled.length).fill(false));
+    setIsRevealed(true);
+    setAnimClass('');
+    speakText(target.pt);
+  }
+
   function handleLetter(idx: number, char: string) {
-    if (!target || hidden[idx]) return;
+    if (!target || hidden[idx] || isSolved || isRevealed) return;
     const newInput = [...input, char];
     const newHidden = [...hidden];
     newHidden[idx] = true;
@@ -88,42 +117,72 @@ export default function Game5({
 
     if (newInput.length === target.pt.length) {
       if (newInput.join('') === target.pt) {
+        setIsSolved(true);
         setAnimClass('correct-anim');
-        const base = target.pt.length <= 4 ? 10 : 14;
-        const bonus = hadResetRef.current ? 0 : 3;
-        onScore(base + bonus);
+        if (!revealedIndicesRef.current.has(historyIdx)) {
+          const base = target.pt.length <= 4 ? 10 : 14;
+          const bonus = hadResetRef.current ? 0 : 3;
+          onScore(base + bonus);
+        }
         speakText(target.pt);
-        setTimeout(() => { setAnimClass(''); loadNew(); }, 1200);
+        clearPendingTimer();
+        timerRef.current = setTimeout(() => {
+          timerRef.current = null;
+          setAnimClass('');
+          loadNew();
+        }, 1200);
       } else {
         hadResetRef.current = true;
         setAnimClass('wrong-anim');
         speakText(target.pt);
-        setTimeout(() => { setAnimClass(''); handleReset(); }, 600);
+        clearPendingTimer();
+        timerRef.current = setTimeout(() => {
+          timerRef.current = null;
+          setAnimClass('');
+          handleReset();
+        }, 600);
       }
     }
   }
 
   function handleReset() {
+    if (isSolved || isRevealed) return;
+    clearPendingTimer();
     hadResetRef.current = true;
     setInput([]);
     if (scrambled.length > 0) setHidden(new Array(scrambled.length).fill(false));
   }
 
-  const remaining = target ? target.pt.length - input.length : 0;
-  const slots = input.join(' ') + (input.length > 0 ? ' ' : '') + '_ '.repeat(remaining);
+  const remaining = target ? Math.max(0, target.pt.length - input.length) : 0;
+  const slots = (input.join(' ') + (input.length > 0 ? ' ' : '') + '_ '.repeat(remaining)).trimEnd();
 
   return (
     <div className={`game-container ${animClass}`} style={{ display: 'block', borderColor: '#f97316' }}>
       <GameScoreBadge score={gameScore} recentGain={recentGain} gainKey={gainKey} />
       <h2 style={{ color: '#f97316', margin: 0 }}>🧩 {language === 'tr' ? 'Kelimeyi Bul' : 'Unscramble Word'}</h2>
-      <WordImage
-        en={target?.en ?? ''}
-        emoji={target?.emoji ?? '🍎'}
-        size={120}
-        className="game-target"
-        onClick={() => target && speakText(target.pt)}
-      />
-      <div className="scramble-slots">{slots}</div>
+      <div className="scramble-image-stage">
+        <button
+          type="button"
+          className="btn-solve"
+          onClick={handleSolve}
+          disabled={isSolved || isRevealed}
+          aria-label={language === 'tr' ? 'Çözüm' : 'Solve'}
+          title={language === 'tr' ? 'Cevabı göster (0 puan)' : 'Show answer (0 pts)'}
+        >
+          👁️ {language === 'tr' ? 'Çözüm' : 'Solve'}
+        </button>
+        <WordImage
+          en={target?.en ?? ''}
+          emoji={target?.emoji ?? '🍎'}
+          category={target?.category}
+          size={120}
+          className="game-target"
+          onClick={() => target && speakText(target.pt)}
+        />
+      </div>
+      <div className={`scramble-slots${isRevealed ? ' scramble-slots--revealed' : ''}`} aria-live="polite">
+        {slots}
+      </div>
       <div className="hint-text">{language === 'tr' ? `Anlamı: ${target?.tr ?? ''}` : `Meaning: ${target?.en ?? ''}`}</div>
       <div className="scramble-letters">
         {scrambled.map((char, idx) => (
@@ -131,6 +190,7 @@ export default function Game5({
             key={idx}
             className="scramble-btn"
             style={{ visibility: hidden[idx] ? 'hidden' : 'visible' }}
+            disabled={hidden[idx] || isSolved || isRevealed}
             onClick={() => handleLetter(idx, char)}
           >
             {char}
@@ -139,7 +199,7 @@ export default function Game5({
       </div>
       <div className="scramble-controls">
         <button className="btn-nav" onClick={handlePrev} disabled={historyIdx <= 0}>◀</button>
-        <button className="btn-reset" onClick={handleReset}>🔄 {language === 'tr' ? 'Sıfırla' : 'Reset'}</button>
+        <button className="btn-reset" onClick={handleReset} disabled={isSolved || isRevealed}>🔄 {language === 'tr' ? 'Sıfırla' : 'Reset'}</button>
         <button className="btn-nav" onClick={handleNext}>▶</button>
       </div>
     </div>

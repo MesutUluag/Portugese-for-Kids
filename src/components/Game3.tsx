@@ -100,7 +100,7 @@ export default function Game3({
               className={`memory-card${isFlipped ? ' flipped' : ''}`}
               onClick={() => handleFlip(idx, item)}
             >
-              {isFlipped ? <WordImage en={item.en} emoji={item.emoji} size={64} /> : '❓'}
+              {isFlipped ? <WordImage en={item.en} emoji={item.emoji} category={item.category} size={64} /> : '❓'}
             </div>
           );
         })}

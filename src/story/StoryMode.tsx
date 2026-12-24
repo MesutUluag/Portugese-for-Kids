@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Volume2, Gauge } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Volume2, Gauge, Eye, EyeOff } from 'lucide-react';
 import { StoryPage } from '../data/index';
 import { AiState, StoryContext, getNewStoryPage } from '../utils/ai';
 import { cancelSpeech, speakText } from '../utils/speech';
@@ -96,9 +96,9 @@ export default function StoryMode({
   const [loading, setLoading] = useState(false);
   const [slideDir, setSlideDir] = useState<'left' | 'right' | ''>('');
   const [pageKey, setPageKey] = useState(0);
+  const [revealedPageKey, setRevealedPageKey] = useState<number | null>(null);
   const [trTranslation, setTrTranslation] = useState<{ sourceEn: string; text: string } | null>(null);
   const loadIdRef = useRef(0);
-  const pendingSpeakRef = useRef<string | null>(null);
   const prefetchedReplyRef = useRef<PrefetchedReply | null>(null);
   const inFlightPrefetchRef = useRef<InFlightPrefetch | null>(null);
   const prefetchTokenRef = useRef(0);
@@ -138,22 +138,8 @@ export default function StoryMode({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [context]);
 
-  useEffect(() => {
-    function onFirstInteraction() {
-      const text = pendingSpeakRef.current;
-      if (text) {
-        pendingSpeakRef.current = null;
-        speakText(text);
-      }
-      document.removeEventListener('click', onFirstInteraction);
-      document.removeEventListener('keydown', onFirstInteraction);
-    }
-    document.addEventListener('click', onFirstInteraction);
-    document.addEventListener('keydown', onFirstInteraction);
-    return () => {
-      document.removeEventListener('click', onFirstInteraction);
-      document.removeEventListener('keydown', onFirstInteraction);
-    };
+  useEffect(() => () => {
+    cancelSpeech();
   }, []);
 
   useEffect(() => {
@@ -206,12 +192,8 @@ export default function StoryMode({
     } else {
       prefetchImage(page!);
     }
-    if (speakImmediately) {
-      cancelSpeech();
-      speakText(page!.pt);
-    } else {
-      pendingSpeakRef.current = page!.pt;
-    }
+    cancelSpeech();
+    speakText(page!.pt);
 
     if (!speakImmediately && replyPrefetchPromise) {
       const token = ++prefetchTokenRef.current;
@@ -390,6 +372,7 @@ export default function StoryMode({
   }
 
   const page = history[index];
+  const showTranslation = revealedPageKey === pageKey && pageKey > 0;
   const theme = page ? getSceneTheme(page) : null;
   const displayedTrText =
     language !== 'tr'
@@ -456,16 +439,52 @@ export default function StoryMode({
               speakText(page.pt, { rate: 0.3 });
             }
           }}
-          title="Listen to Sentence Slowly"
+          title={language === 'tr' ? 'Yavaş dinle' : 'Listen to Sentence Slowly'}
         >
           <Gauge size={20} strokeWidth={2} />
+        </button>
+        <button
+          type="button"
+          className="btn-story-audio btn-story-audio--translate"
+          onClick={() => setRevealedPageKey((prev) => (prev === pageKey ? null : pageKey))}
+          disabled={!page || loading}
+          aria-pressed={showTranslation}
+          aria-label={
+            showTranslation
+              ? (language === 'tr' ? 'Çeviriyi gizle' : 'Hide translation')
+              : (language === 'tr' ? 'Çeviriyi göster' : 'Show translation')
+          }
+          title={
+            showTranslation
+              ? (language === 'tr' ? 'Çeviriyi gizle' : 'Hide translation')
+              : (language === 'tr' ? 'Çeviriyi göster' : 'Show translation')
+          }
+        >
+          {showTranslation ? <EyeOff size={20} strokeWidth={2} /> : <Eye size={20} strokeWidth={2} />}
         </button>
       </div>
       <div key={`text-${pageKey}`} className={`story-text-pt story-text--enter ${slideClass}`}>
         {loading ? (language === 'tr' ? '🤖 Hikaye oluşturuluyor...' : '🤖 Generating story...') : page?.pt ?? '...'}
       </div>
-      <div className="story-text-en">
-        {loading ? '' : language === 'tr' ? (displayedTrText || (page ? '🔄' : '')) : (page?.en ?? '')}
+      <div className="story-text-en" aria-live="polite">
+        {loading
+          ? ''
+          : !showTranslation
+            ? (page
+                ? (
+                  <button
+                    type="button"
+                    className="story-translation-placeholder"
+                    onClick={() => setRevealedPageKey(pageKey)}
+                    aria-label={language === 'tr' ? 'Çeviriyi göster' : 'Show translation'}
+                  >
+                    ------
+                  </button>
+                )
+                : '')
+            : language === 'tr'
+              ? (displayedTrText || (page ? '🔄' : ''))
+              : (page?.en ?? '')}
       </div>
       <div className="story-nav">
         <button className="btn-story-action" onClick={handlePrev} disabled={index === 0}>
