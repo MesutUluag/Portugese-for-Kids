@@ -178,10 +178,14 @@ export default function Game9({
       }
 
       const isLastQuestion = qIndex + 1 >= totalQuestions;
-      cancelAdvanceRef.current = speakAndSchedule(currentQuestion.correctAnswer, {
-        rate: 0.85,
+      const fullSentence = `${currentQuestion.before}${currentQuestion.correctAnswer}${currentQuestion.after}`
+        .replace(/\s+/g, ' ')
+        .trim();
+      const fallbackMs = Math.max(8000, Math.min(18000, fullSentence.length * 240 + 3000));
+      cancelAdvanceRef.current = speakAndSchedule(fullSentence, {
+        rate: 0.4,
         postSpeechPauseMs: 350,
-        fallbackMs: 2600,
+        fallbackMs,
         onAdvance: () => {
           cancelAdvanceRef.current = null;
           if (isLastQuestion) {

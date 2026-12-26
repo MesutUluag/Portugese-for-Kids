@@ -160,9 +160,6 @@ function startUtterance(
   try {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'pt-PT';
-    utterance.rate = options.rate ?? 0.85;
-    utterance.pitch = 1.0;
-    utterance.volume = 1.0;
 
     const portugueseVoice =
       voices.find((v) => v.lang.toLowerCase() === 'pt-pt') ??
@@ -172,6 +169,9 @@ function startUtterance(
       voices.find((v) => v.name.toLowerCase().includes('portuguese'));
 
     if (portugueseVoice) utterance.voice = portugueseVoice;
+    utterance.rate = options.rate ?? 0.85;
+    utterance.pitch = 1.0;
+    utterance.volume = 1.0;
 
     utterance.onend = () => {
       if (activeUtterance === utterance) activeUtterance = null;
