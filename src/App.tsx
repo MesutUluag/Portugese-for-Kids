@@ -14,6 +14,7 @@ import {
   VolumeX,
   ShoppingCart,
   Grid3X3,
+  GraduationCap,
   Flame,
   LogIn,
   Trophy,
@@ -39,6 +40,7 @@ const Game5 = React.lazy(() => import('./components/Game5'));
 const Game6 = React.lazy(() => import('./components/Game6'));
 const Game7 = React.lazy(() => import('./components/Game7'));
 const Game8 = React.lazy(() => import('./components/Game8'));
+const Game9 = React.lazy(() => import('./components/Game9'));
 
 const MUSIC_TRACKS = [
   'alex-morgan-kids-background-music-579469.mp3',
@@ -299,9 +301,10 @@ export default function App(): React.ReactElement {
 
   type NavButton = { key: Mode; label: string; labelTr: string; cls: string; icon: React.ReactNode };
   const navButtons: NavButton[] = [
-    { key: 'cards',  label: 'Cards',        labelTr: 'Kartlar',        cls: 'btn-kids',   icon: <LayoutGrid  size={15} strokeWidth={2} /> },
-    { key: 'story',  label: 'Story',        labelTr: 'Hikaye',         cls: 'btn-story',  icon: <BookOpen    size={15} strokeWidth={2} /> },
-    { key: 'game8',  label: 'Crossword',    labelTr: 'Çengel Bulmaca', cls: 'btn-game8',  icon: <Grid3X3     size={15} strokeWidth={2} /> },
+    { key: 'cards',  label: 'Cards',        labelTr: 'Kartlar',        cls: 'btn-kids',   icon: <LayoutGrid    size={15} strokeWidth={2} /> },
+    { key: 'story',  label: 'Story',        labelTr: 'Hikaye',         cls: 'btn-story',  icon: <BookOpen      size={15} strokeWidth={2} /> },
+    { key: 'game9',  label: 'Quiz',         labelTr: 'Quiz',           cls: 'btn-game9',  icon: <GraduationCap size={15} strokeWidth={2} /> },
+    { key: 'game8',  label: 'Crossword',    labelTr: 'Çengel Bulmaca', cls: 'btn-game8',  icon: <Grid3X3       size={15} strokeWidth={2} /> },
     { key: 'game1',  label: 'Picture Game', labelTr: 'Resim Oyunu',    cls: 'btn-game1',  icon: <Image       size={15} strokeWidth={2} /> },
     { key: 'game2',  label: 'Listen & Find',labelTr: 'Dinle & Bul',    cls: 'btn-game2',  icon: <Headphones  size={15} strokeWidth={2} /> },
     { key: 'game3',  label: 'Memory Match', labelTr: 'Hafıza Oyunu',   cls: 'btn-game3',  icon: <Layers      size={15} strokeWidth={2} /> },
@@ -455,6 +458,7 @@ export default function App(): React.ReactElement {
             onSpeechListen={recordSpeechListen}
           />
         )}
+        {mode === 'game9' && <Game9 onScore={addScore} language={language} gameScore={currentGameScore} recentGain={recentGain} gainKey={gainKey} />}
         {mode === 'game8' && <Game8 onScore={addScore} language={language} gameScore={currentGameScore} recentGain={recentGain} gainKey={gainKey} />}
         {mode === 'game1' && <Game1 onScore={addScore} language={language} gameScore={currentGameScore} recentGain={recentGain} gainKey={gainKey} />}
         {mode === 'game2' && <Game2 onScore={addScore} language={language} gameScore={currentGameScore} recentGain={recentGain} gainKey={gainKey} />}

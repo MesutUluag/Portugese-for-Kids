@@ -115,6 +115,17 @@ const ALL_GAMES: GameMeta[] = [
     ptsDescEn: '10 pts/word + 25 board',
     ptsDescTr: '10 puan/kelime + 25 bitirme',
   },
+  {
+    mode: 'game9',
+    nameEn: 'Quiz',
+    nameTr: 'Quiz',
+    emoji: '📝',
+    level: 3,
+    levelLabelEn: 'Level 3 • Master',
+    levelLabelTr: 'Seviye 3 • Usta',
+    ptsDescEn: '4–10 pts/question',
+    ptsDescTr: '4–10 puan/soru',
+  },
 ];
 
 const AVATAR_BG_COLORS = [
@@ -239,7 +250,7 @@ export default function LeaderboardModal({ language }: Props): React.ReactElemen
     (sum, m) => sum + (currentScoreByMode[m] ?? 0),
     0
   );
-  const lvl3Score = (['game6', 'game8'] as Mode[]).reduce(
+  const lvl3Score = (['game6', 'game8', 'game9'] as Mode[]).reduce(
     (sum, m) => sum + (currentScoreByMode[m] ?? 0),
     0
   );

@@ -356,6 +356,7 @@ body {
   &-game6 { @include nav-btn($color-rose,   $color-pink-light);  }
   &-game7 { @include nav-btn($color-sky,    $color-sky-dark);    }
   &-game8 { @include nav-btn(#059669,       #a7f3d0);            }
+  &-game9 { @include nav-btn(#4f46e5,       #c7d2fe);            }
   &-story { @include nav-btn($color-cyan,   $color-cyan-light);  }
 }
 

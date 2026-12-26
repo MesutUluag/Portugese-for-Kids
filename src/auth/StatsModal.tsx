@@ -25,6 +25,7 @@ const CONTEXT_META: Record<string, { label: string; labelTr: string; emoji: stri
 const MODE_META: Record<string, { label: string; labelTr: string; emoji: string }> = {
   cards: { label: 'Flashcards', labelTr: 'Kartlar', emoji: '📇' },
   story: { label: 'Story Mode', labelTr: 'Hikaye Modu', emoji: '📖' },
+  game9: { label: 'Quiz', labelTr: 'Quiz', emoji: '📝' },
   game8: { label: 'Crossword', labelTr: 'Bulmaca', emoji: '🧩' },
   game1: { label: 'Picture Match', labelTr: 'Resim Oyunu', emoji: '🖼️' },
   game2: { label: 'Listen & Find', labelTr: 'Dinle & Bul', emoji: '🎧' },
