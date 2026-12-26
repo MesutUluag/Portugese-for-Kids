@@ -1,4 +1,4 @@
-import{c as de,r as j,_ as pe,j as n,V as fe}from"./index-0hg17Znh.js";import{c as we,s as ae}from"./speech-CGS2wwkd.js";import{G as ge}from"./GameScoreBadge-cw2MXUi7.js";/**
+import{c as de,r as j,_ as pe,j as n,V as fe}from"./index-B5Xju8b5.js";import{c as we,s as ae}from"./speech-8lD6fjmo.js";import{G as ge}from"./GameScoreBadge-CjsCNjKJ.js";/**
  * @license lucide-react v1.34.0 - ISC
  *
  * This source code is licensed under the ISC license.
