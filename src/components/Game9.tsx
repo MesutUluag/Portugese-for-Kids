@@ -181,9 +181,9 @@ export default function Game9({
       const fullSentence = `${currentQuestion.before}${currentQuestion.correctAnswer}${currentQuestion.after}`
         .replace(/\s+/g, ' ')
         .trim();
-      const fallbackMs = Math.max(8000, Math.min(18000, fullSentence.length * 240 + 3000));
+      const fallbackMs = Math.max(7000, Math.min(16000, fullSentence.length * 210 + 2500));
       cancelAdvanceRef.current = speakAndSchedule(fullSentence, {
-        rate: 0.4,
+        rate: 0.5,
         postSpeechPauseMs: 350,
         fallbackMs,
         onAdvance: () => {
